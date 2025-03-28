@@ -1,0 +1,13 @@
+
+services: #Defines the services (containers) that make up your application. Each service is a separate container
+  mosquitto:
+    image: eclipse-mosquitto:latest
+    container_name: mosquitto
+    ports:
+      - "1883:1883"    # MQTT port (Default) do not change
+      - "9001:9001"    # WebSocket port (if needed) is flexible
+    volumes:
+      - ./config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro #mount config file
+      - ./data:/mosquitto/data #Save persistent data folder and file
+      - ./logs:/mosquitto/log #Save logs folder and file
+    restart: unless-stopped
