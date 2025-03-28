@@ -1,0 +1,27 @@
+{
+    "buildType": {
+        "default": "debug",
+        "choices": {
+            "debug": {
+                "short": "Debug",
+                "long": "Debugger support",
+                "buildType": "Debug"
+            },
+            "release": {
+                "short": "Release",
+                "long": "Optimized release build",
+                "buildType": "Release"
+            }
+        }
+    },
+    "architecture": {
+        "default": "x64",
+        "choices": {
+            "x64": {
+                "short": "x64",
+                "long": "64-bit architecture",
+                "visibleIn": "all"
+            }
+        }
+    }
+}

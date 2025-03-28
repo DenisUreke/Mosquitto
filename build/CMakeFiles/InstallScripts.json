@@ -1,0 +1,8 @@
+{
+	"InstallScripts" : 
+	[
+		"C:/Users/ureke/Documents/GitHub/Mosquitto/build/cmake_install.cmake",
+		"C:/Users/ureke/Documents/GitHub/Mosquitto/build/Robot-Side/cmake_install.cmake"
+	],
+	"Parallel" : false
+}
