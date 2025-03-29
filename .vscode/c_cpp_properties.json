@@ -4,7 +4,7 @@
             "name": "Win32",
             "includePath": [
                 "${workspaceFolder}/**",
-                "C:/Program Files/mosquitto/devel"
+                "C:/Program Files/mosquitto/devel" //Byt till där du har lib och .h filen för mosquitto
             ],
             "defines": [
                 "_DEBUG",

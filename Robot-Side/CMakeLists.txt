@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.10)
 project(RobotSide)
 
 # Set the Mosquitto paths
-set(MOSQUITTO_ROOT "C:/Program Files/mosquitto")
+set(MOSQUITTO_ROOT "C:/Program Files/mosquitto") # Byt till där du har installerat Mosquitto
 set(MOSQUITTO_INCLUDE_DIR "${MOSQUITTO_ROOT}/devel")
 
 # Include directories

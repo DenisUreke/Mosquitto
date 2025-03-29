@@ -65,7 +65,7 @@
         "CMAKE_GENERATOR_PLATFORM": "x64"
     },
     "cmake.generator": "Visual Studio 17 2022",
-    "cmake.buildDirectory": "${workspaceFolder}/build",
+    "cmake.buildDirectory": "${workspaceFolder}/build", // Där du buildar ditt projekt
     "cmake.debugConfig": {
         "console": "integratedTerminal"
     }
