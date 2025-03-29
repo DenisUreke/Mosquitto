@@ -147,7 +147,18 @@ void run_robot_simulation(mosquitto* client, int iterations, int delay_seconds) 
     }
 }
 
-
+//###################################################################################
+//#### Detta har ingenting med själva publisher och göra utan är data som kommer IN till roboten utifrån genom MQTT ####//
+void on_message(struct mosquitto* client, void* userdata, const struct mosquitto_message* message) {
+    if (message->payloadlen) {
+        string payload(static_cast<char*>(message->payload), message->payloadlen);
+        cout << "[Robot] Fick medellande med topic [" << message->topic << "]: " << payload << endl;
+    } else {
+        cout << "[Robot] Tomt medellande med topic [" << message->topic << "]" << endl;
+    }
+}
+//#### Detta har ingenting med själva publisher och göra utan är data som kommer IN till roboten utifrån genom MQTT ####//
+//###################################################################################
 int main() {
     cout << "Låtsasrobot startar" << endl;
     
@@ -166,7 +177,18 @@ int main() {
         cleanup_mqtt(client);
         return 1;
     }
-    
+
+    //###################################################################################
+    // Detta är endast till litsener för att visa exempel på hur man lyssnar på brokern
+    // alltså man kopplar upp på exakt samma sätt men använder detta för att lyssna på medellanden som går genom brokern
+
+    // callback när ett meddellande kommer in vilken funktion som ska kallas
+    mosquitto_message_callback_set(client, on_message);
+
+    // Vilken topic vi vill lyssna på
+    mosquitto_subscribe(client, nullptr, "robot/movement", 0);
+    //###################################################################################
+
     // loop som kollar om man är uppkopplad
     mosquitto_loop_start(client);
 
