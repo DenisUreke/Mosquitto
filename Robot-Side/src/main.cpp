@@ -147,7 +147,7 @@ void run_robot_simulation(mosquitto* client, int iterations, int delay_seconds) 
     }
 }
 
-//###################################################################################
+//################################################################################### SUBSCRIBER
 //#### Detta har ingenting med själva publisher och göra utan är data som kommer IN till roboten utifrån genom MQTT ####//
 void on_message(struct mosquitto* client, void* userdata, const struct mosquitto_message* message) {
     if (message->payloadlen) {
@@ -158,7 +158,8 @@ void on_message(struct mosquitto* client, void* userdata, const struct mosquitto
     }
 }
 //#### Detta har ingenting med själva publisher och göra utan är data som kommer IN till roboten utifrån genom MQTT ####//
-//###################################################################################
+//################################################################################### SUBSCRIBER
+
 int main() {
     cout << "Låtsasrobot startar" << endl;
     
@@ -169,7 +170,7 @@ int main() {
     }
     
     // Koppla upp till broker
-    const char* broker_address = "localhost"; //namnbyte senare
+    const char* broker_address = "212.25.143.137"; //namnbyte senare
     int port = 1883;
     
 
@@ -178,7 +179,7 @@ int main() {
         return 1;
     }
 
-    //###################################################################################
+    //################################################################################### SUBSCRIBER
     // Detta är endast till litsener för att visa exempel på hur man lyssnar på brokern
     // alltså man kopplar upp på exakt samma sätt men använder detta för att lyssna på medellanden som går genom brokern
 
@@ -187,7 +188,7 @@ int main() {
 
     // Vilken topic vi vill lyssna på
     mosquitto_subscribe(client, nullptr, "robot/movement", 0);
-    //###################################################################################
+    //################################################################################### SUBSCRIBER
 
     // loop som kollar om man är uppkopplad
     mosquitto_loop_start(client);
