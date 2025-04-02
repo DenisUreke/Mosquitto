@@ -152,9 +152,9 @@ void run_robot_simulation(mosquitto* client, int iterations, int delay_seconds) 
 void on_message(struct mosquitto* client, void* userdata, const struct mosquitto_message* message) {
     if (message->payloadlen) {
         string payload(static_cast<char*>(message->payload), message->payloadlen);
-        cout << "[Robot] Fick medellande med topic [" << message->topic << "]: " << payload << endl;
+        cout << "\n[Robot] Fick medellande med topic [" << message->topic << "]: " << payload << endl;
     } else {
-        cout << "[Robot] Tomt medellande med topic [" << message->topic << "]" << endl;
+        cout << "\n[Robot] Tomt medellande med topic [" << message->topic << "]" << endl;
     }
 }
 //#### Detta har ingenting med själva publisher och göra utan är data som kommer IN till roboten utifrån genom MQTT ####//
@@ -170,7 +170,7 @@ int main() {
     }
     
     // Koppla upp till broker
-    const char* broker_address = "212.25.143.137"; //namnbyte senare
+    const char* broker_address = "212.25.139.23"; //namnbyte senare 212.25.143.137
     int port = 1883;
     
 
