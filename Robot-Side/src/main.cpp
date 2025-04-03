@@ -187,7 +187,7 @@ int main() {
     mosquitto_message_callback_set(client, on_message);
 
     // Vilken topic vi vill lyssna på
-    mosquitto_subscribe(client, nullptr, "robot/movement", 0);
+    mosquitto_subscribe(client, nullptr, "robot/test", 0);
     //################################################################################### SUBSCRIBER
 
     // loop som kollar om man är uppkopplad
