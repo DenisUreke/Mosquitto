@@ -106,6 +106,15 @@ string generate_error_data() {
     return "{\"code\": \"E001\", \"message\": \"Test error\"}";
 }
 
+string generate_robot_event(const string& action, const string& url, const string& identification) {
+    return 
+        "{"
+            "\"action\": \"" + action + "\", "
+            "\"imageUrl\": \"" + url + "\", "
+            "\"identification\": \"" + identification + "\""
+        "}";
+}
+
 // Simuleringsfunktionerr
 void run_robot_simulation(mosquitto* client, int iterations, int delay_seconds) {
     // Dessa är topics till brokern, typ nycklar till vilken funktion på andra sidan ska ta sig an jobbet
@@ -147,6 +156,27 @@ void run_robot_simulation(mosquitto* client, int iterations, int delay_seconds) 
     }
 }
 
+void send_test_robot_events(mosquitto* client) {
+    const char* topic = "robot/event";
+
+    string gnome_json = generate_robot_event(
+        "Stopped for garden figure",
+        "https://m.media-amazon.com/images/I/81PFXTGFDFL._AC_SL1500_.jpg",
+        "drunk garden gnome"
+    );
+
+    string dog_json = generate_robot_event(
+        "Stopped for something strange",
+        "https://img.freepik.com/premium-photo/funny-dog-laying-upside-down-grass-field-showing-his-teeth_261737-1212.jpg?w=826",
+        "weird-looking dog"
+    );
+
+    publish_message(client, topic, gnome_json.c_str());
+    this_thread::sleep_for(chrono::seconds(5));
+
+    publish_message(client, topic, dog_json.c_str());
+}
+
 //################################################################################### SUBSCRIBER
 //#### Detta har ingenting med själva publisher och göra utan är data som kommer IN till roboten utifrån genom MQTT ####//
 void on_message(struct mosquitto* client, void* userdata, const struct mosquitto_message* message) {
@@ -170,7 +200,7 @@ int main() {
     }
     
     // Koppla upp till broker
-    const char* broker_address = "212.25.139.23"; //namnbyte senare 212.25.143.137
+    const char* broker_address = "localhost"; //namnbyte senare 212.25.143.137
     int port = 1883;
     
 
@@ -195,8 +225,9 @@ int main() {
 
     // Lite låtsasdata, detta ska självklart inte vara med senare
     const int ITERATIONS = 20;
-    const int DELAY_SECONDS = 3;
+    const int DELAY_SECONDS = 2;
     run_robot_simulation(client, ITERATIONS, DELAY_SECONDS);
+    send_test_robot_events(client);
     
     // Rensa broker, koppla ifrån
     cout << "Disconnecting from broker..." << endl;
