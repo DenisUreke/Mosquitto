@@ -179,31 +179,39 @@ void send_test_robot_events(mosquitto* client) {
 
 //################################################################################### SUBSCRIBER
 //#### Detta har ingenting med själva publisher och göra utan är data som kommer IN till roboten utifrån genom MQTT ####//
-void on_message(struct mosquitto* client, void* userdata, const struct mosquitto_message* message) {
-    if (message->payloadlen) {
-        string payload(static_cast<char*>(message->payload), message->payloadlen);
-        string topic(message->topic);
+void system_check(struct mosquitto* client, void* userdata, const struct mosquitto_message* message) {
+    string topic(message->topic);
 
-        cout << "\n[Robot] Fick meddelande med topic [" << topic << "]: " << payload << endl;
-
-        // Route to system_check if it's a system check topic
-        if (topic.rfind("system/check/", 0) == 0) {  // starts with "system/check/"
-            system_check(client, userdata, message);
-        }
-
-    } else {
-        cout << "\n[Robot] Tomt meddelande med topic [" << message->topic << "]" << endl;
-    }
-}
-
-void system_check(struct mosquitto* client, void* userdata, const struct mosquitto_message* message){
-    if(message->topic == "system/check/robot"){
+    if (topic == "system/check/robot") {
         cout << "Robot pinged!: [System Check] Robot is up" << endl;
 
         const char* reply_topic = "system/status/robot";
         const char* reply_msg = "Robot is alive";
 
-        mosquitto_publish(client, nullptr, reply_topic, strlen(reply_msg), reply_msg, 0, false);
+        int result = mosquitto_publish(client, nullptr, reply_topic, strlen(reply_msg), reply_msg, 0, false);
+        if (result == MOSQ_ERR_SUCCESS) {
+            cout << "[Robot] Published system/status/robot successfully ✅" << endl;
+        } else {
+            cerr << "[Robot] Failed to publish status: " << mosquitto_strerror(result) << endl;
+        }
+    } else {
+        cout << "[Robot] Received system check, but topic was: " << topic << endl;
+    }
+}
+
+void on_message(struct mosquitto* client, void* userdata, const struct mosquitto_message* message) {
+    string topic(message->topic);
+
+    if (message->payloadlen) {
+        string payload(static_cast<char*>(message->payload), message->payloadlen);
+        cout << "\n[Robot] Fick meddelande med topic [" << topic << "]: " << payload << endl;
+    } else {
+        cout << "\n[Robot] Tomt meddelande med topic [" << topic << "]" << endl;
+    }
+
+    // Always check for system check regardless of payload
+    if (topic.rfind("system/check/", 0) == 0) {
+        system_check(client, userdata, message);
     }
 }
 //#### Detta har ingenting med själva publisher och göra utan är data som kommer IN till roboten utifrån genom MQTT ####//
@@ -236,6 +244,7 @@ int main() {
     mosquitto_message_callback_set(client, on_message);
 
     // Vilken topic vi vill lyssna på
+    mosquitto_subscribe(client, nullptr, "robot/#", 0);
     mosquitto_subscribe(client, nullptr, "robot/test", 0);
     mosquitto_subscribe(client, nullptr, "system/check/#", 0);
     //################################################################################### SUBSCRIBER
