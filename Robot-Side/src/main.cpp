@@ -213,6 +213,58 @@ void on_message(struct mosquitto* client, void* userdata, const struct mosquitto
     if (topic.rfind("system/check/", 0) == 0) {
         system_check(client, userdata, message);
     }
+
+    if (message->payloadlen == 0) {
+        if (topic == "robot/telemetry/battery/level") {
+            const char* reply_topic = "robot/telemetry/battery/level";
+            const char* reply_msg = "84";
+            mosquitto_publish(client, nullptr, reply_topic, strlen(reply_msg), reply_msg, 0, false);
+        } else if (topic == "robot/telemetry/battery/charging") {
+            const char* reply_topic = "robot/telemetry/battery/charging";
+            const char* reply_msg = "true";
+            mosquitto_publish(client, nullptr, reply_topic, strlen(reply_msg), reply_msg, 0, false);
+        } else if (topic == "robot/telemetry/battery/remaining-time") {
+            const char* reply_topic = "robot/telemetry/battery/remaining-time";
+            const char* reply_msg = "600";
+            mosquitto_publish(client, nullptr, reply_topic, strlen(reply_msg), reply_msg, 0, false);
+        } else if (topic == "robot/telemetry/driver/speed") {
+            const char* reply_topic = "robot/telemetry/driver/speed";
+            const char* reply_msg = "1.5";
+            mosquitto_publish(client, nullptr, reply_topic, strlen(reply_msg), reply_msg, 0, false);
+        } else if (topic == "robot/telemetry/driver/target-speed") {
+            const char* reply_topic = "robot/telemetry/driver/target-speed";
+            const char* reply_msg = "2.0";
+            mosquitto_publish(client, nullptr, reply_topic, strlen(reply_msg), reply_msg, 0, false);
+        } else if (topic == "robot/telemetry/driver/is-driving-forward") {
+            const char* reply_topic = "robot/telemetry/driver/is-driving-forward";
+            const char* reply_msg = "true";
+            mosquitto_publish(client, nullptr, reply_topic, strlen(reply_msg), reply_msg, 0, false);
+        } else if (topic == "robot/telemetry/driver/acceleration") {
+            const char* reply_topic = "robot/telemetry/driver/acceleration";
+            const char* reply_msg = "0.8";
+            mosquitto_publish(client, nullptr, reply_topic, strlen(reply_msg), reply_msg, 0, false);
+        } else if (topic == "robot/telemetry/driver/steering") {
+            const char* reply_topic = "robot/telemetry/driver/steering";
+            const char* reply_msg = "0.3";
+            mosquitto_publish(client, nullptr, reply_topic, strlen(reply_msg), reply_msg, 0, false);
+        } else if (topic == "robot/telemetry/collision/front") {
+            const char* reply_topic = "robot/telemetry/collision/front";
+            const char* reply_msg = "false";
+            mosquitto_publish(client, nullptr, reply_topic, strlen(reply_msg), reply_msg, 0, false);
+        } else if (topic == "robot/telemetry/collision/rear") {
+            const char* reply_topic = "robot/telemetry/collision/rear";
+            const char* reply_msg = "true";
+            mosquitto_publish(client, nullptr, reply_topic, strlen(reply_msg), reply_msg, 0, false);
+        } else if (topic == "robot/telemetry/settings/battery-go-home") {
+            const char* reply_topic = "robot/telemetry/settings/battery-go-home";
+            const char* reply_msg = "30";
+            mosquitto_publish(client, nullptr, reply_topic, strlen(reply_msg), reply_msg, 0, false);
+        } else if (topic == "robot/telemetry/error/code") {
+            const char* reply_topic = "robot/telemetry/error/code";
+            const char* reply_msg = "E001";
+            mosquitto_publish(client, nullptr, reply_topic, strlen(reply_msg), reply_msg, 0, false);
+        }
+    }
 }
 //#### Detta har ingenting med själva publisher och göra utan är data som kommer IN till roboten utifrån genom MQTT ####//
 //################################################################################### SUBSCRIBER
@@ -227,7 +279,7 @@ int main() {
     }
     
     // Koppla upp till broker
-    const char* broker_address = "localhost"; //namnbyte senare 212.25.143.137
+    const char* broker_address = "192.168.0.31"; //namnbyte senare 212.25.143.137
     int port = 1883;
     
 
