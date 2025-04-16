@@ -214,6 +214,43 @@ void on_message(struct mosquitto* client, void* userdata, const struct mosquitto
         system_check(client, userdata, message);
     }
 
+    /*
+
+    // Additional Libraries needed
+    #include <sys/socket.h>     // socket(), connect(), send(), recv()
+    #include <arpa/inet.h>
+    //Open TCP Connection
+    int sock = socket(AF_INET, SOCK_STREAM, 0);
+    sockaddr_in serverAddr;
+    serverAddr.sin_family = AF_INET;
+    serverAddr.sin_port = htons(4711);
+    inet_pton(AF_INET, "127.0.0.1", &serverAddr.sin_addr); // or LAN IP
+
+    connect(sock, (sockaddr*)&serverAddr, sizeof(serverAddr));
+
+    // Send TIF Command
+    string tifCommand = "Battery.GetBatteryLevel()\n";
+    send(sock, tifCommand.c_str(), tifCommand.length(), 0);
+
+    // Recieve and Parse Response
+    char buffer[1024] = {0};
+    recv(sock, buffer, sizeof(buffer) - 1, 0);
+
+    nlohmann::json response = nlohmann::json::parse(buffer);
+    int batteryLevel = response["params"]["batteryLevel"];
+
+    //publish battery level to MQTT
+    mosquitto_publish(client, nullptr, "robot/telemetry/battery/level", batteryStr.length(), batteryStr.c_str(), 0, false);
+
+    // So essentially it would look like this:
+
+    if (topic == "robot/telemetry/battery/level") {
+    int batteryLevel = queryBatteryLevel(); // send TCP and get value back
+    string reply = to_string(batteryLevel);
+    mosquitto_publish(client, nullptr, topic.c_str(), reply.length(), reply.c_str(), 0, false);
+}
+    */
+
     if (message->payloadlen == 0) {
         if (topic == "robot/telemetry/battery/level") {
             const char* reply_topic = "robot/telemetry/battery/level";
