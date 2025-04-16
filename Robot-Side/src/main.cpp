@@ -279,7 +279,7 @@ int main() {
     }
     
     // Koppla upp till broker
-    const char* broker_address = "192.168.0.31"; //namnbyte senare 212.25.143.137
+    const char* broker_address = "212.25.136.60"; //namnbyte senare 212.25.143.137
     int port = 1883;
     
 
