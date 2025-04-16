@@ -242,12 +242,6 @@ void on_message(struct mosquitto* client, void* userdata, const struct mosquitto
     //publish battery level to MQTT
     mosquitto_publish(client, nullptr, "robot/telemetry/battery/level", batteryStr.length(), batteryStr.c_str(), 0, false);
 
-    // So essentially it would look like this:
-
-    if (topic == "robot/telemetry/battery/level") {
-    int batteryLevel = queryBatteryLevel(); // send TCP and get value back
-    string reply = to_string(batteryLevel);
-    mosquitto_publish(client, nullptr, topic.c_str(), reply.length(), reply.c_str(), 0, false);
 }
     */
 
