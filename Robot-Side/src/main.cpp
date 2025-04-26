@@ -214,88 +214,168 @@ void on_message(struct mosquitto* client, void* userdata, const struct mosquitto
         system_check(client, userdata, message);
     }
 
-    /*
-
-    // Additional Libraries needed
-    #include <sys/socket.h>     // socket(), connect(), send(), recv()
-    #include <arpa/inet.h>
-    //Open TCP Connection
-    int sock = socket(AF_INET, SOCK_STREAM, 0);
-    sockaddr_in serverAddr;
-    serverAddr.sin_family = AF_INET;
-    serverAddr.sin_port = htons(4711);
-    inet_pton(AF_INET, "127.0.0.1", &serverAddr.sin_addr); // or LAN IP
-
-    connect(sock, (sockaddr*)&serverAddr, sizeof(serverAddr));
-
-    // Send TIF Command
-    string tifCommand = "Battery.GetBatteryLevel()\n";
-    send(sock, tifCommand.c_str(), tifCommand.length(), 0);
-
-    // Recieve and Parse Response
-    char buffer[1024] = {0};
-    recv(sock, buffer, sizeof(buffer) - 1, 0);
-
-    nlohmann::json response = nlohmann::json::parse(buffer);
-    int batteryLevel = response["params"]["batteryLevel"];
-
-    //publish battery level to MQTT
-    mosquitto_publish(client, nullptr, "robot/telemetry/battery/level", batteryStr.length(), batteryStr.c_str(), 0, false);
-
-}
-    */
-
-    if (message->payloadlen == 0) {
-        if (topic == "robot/telemetry/battery/level") {
-            const char* reply_topic = "robot/telemetry/battery/level";
-            const char* reply_msg = "84";
-            mosquitto_publish(client, nullptr, reply_topic, strlen(reply_msg), reply_msg, 0, false);
-        } else if (topic == "robot/telemetry/battery/charging") {
-            const char* reply_topic = "robot/telemetry/battery/charging";
-            const char* reply_msg = "true";
-            mosquitto_publish(client, nullptr, reply_topic, strlen(reply_msg), reply_msg, 0, false);
-        } else if (topic == "robot/telemetry/battery/remaining-time") {
-            const char* reply_topic = "robot/telemetry/battery/remaining-time";
-            const char* reply_msg = "600";
-            mosquitto_publish(client, nullptr, reply_topic, strlen(reply_msg), reply_msg, 0, false);
-        } else if (topic == "robot/telemetry/driver/speed") {
-            const char* reply_topic = "robot/telemetry/driver/speed";
-            const char* reply_msg = "1.5";
-            mosquitto_publish(client, nullptr, reply_topic, strlen(reply_msg), reply_msg, 0, false);
-        } else if (topic == "robot/telemetry/driver/target-speed") {
-            const char* reply_topic = "robot/telemetry/driver/target-speed";
-            const char* reply_msg = "2.0";
-            mosquitto_publish(client, nullptr, reply_topic, strlen(reply_msg), reply_msg, 0, false);
-        } else if (topic == "robot/telemetry/driver/is-driving-forward") {
-            const char* reply_topic = "robot/telemetry/driver/is-driving-forward";
-            const char* reply_msg = "true";
-            mosquitto_publish(client, nullptr, reply_topic, strlen(reply_msg), reply_msg, 0, false);
-        } else if (topic == "robot/telemetry/driver/acceleration") {
-            const char* reply_topic = "robot/telemetry/driver/acceleration";
-            const char* reply_msg = "0.8";
-            mosquitto_publish(client, nullptr, reply_topic, strlen(reply_msg), reply_msg, 0, false);
-        } else if (topic == "robot/telemetry/driver/steering") {
-            const char* reply_topic = "robot/telemetry/driver/steering";
-            const char* reply_msg = "0.3";
-            mosquitto_publish(client, nullptr, reply_topic, strlen(reply_msg), reply_msg, 0, false);
-        } else if (topic == "robot/telemetry/collision/front") {
-            const char* reply_topic = "robot/telemetry/collision/front";
-            const char* reply_msg = "false";
-            mosquitto_publish(client, nullptr, reply_topic, strlen(reply_msg), reply_msg, 0, false);
-        } else if (topic == "robot/telemetry/collision/rear") {
-            const char* reply_topic = "robot/telemetry/collision/rear";
-            const char* reply_msg = "true";
-            mosquitto_publish(client, nullptr, reply_topic, strlen(reply_msg), reply_msg, 0, false);
-        } else if (topic == "robot/telemetry/settings/battery-go-home") {
-            const char* reply_topic = "robot/telemetry/settings/battery-go-home";
-            const char* reply_msg = "30";
-            mosquitto_publish(client, nullptr, reply_topic, strlen(reply_msg), reply_msg, 0, false);
-        } else if (topic == "robot/telemetry/error/code") {
-            const char* reply_topic = "robot/telemetry/error/code";
-            const char* reply_msg = "E001";
-            mosquitto_publish(client, nullptr, reply_topic, strlen(reply_msg), reply_msg, 0, false);
-        }
+    // Handle consolidated telemetry request
+    if (topic == "robot/telemetry/get" && message->payloadlen == 0) {
+        cout << "\n[Robot] Received consolidated telemetry request" << endl;
+        
+        // ========================================================================================
+        // REAL IMPLEMENTATION
+        /*
+        // Battery information
+        tIBattery_Level batteryLevel;
+        Battery.GetBatteryLevel(batteryLevel);
+        
+        bool isCharging;
+        Battery.IsCharging(isCharging);
+        
+        tDuration remainingChargingTime;
+        Battery.GetRemainingChargingTime(remainingChargingTime);
+        
+        // Driver information
+        tSpeed speed;
+        Driver.GetSpeed(speed);
+        
+        tSpeed targetSpeed;
+        Driver.GetTargetSpeed(targetSpeed);
+        
+        bool isDrivingForward;
+        Driver.IsDrivingForward(isDrivingForward);
+        
+        tIDriver_Acc acceleration;
+        Driver.GetAcceleration(acceleration);
+        
+        tAngle steering;
+        Driver.GetSteeringAngle(steering);
+        
+        // Collision information
+        bool collisionFront, collisionRear;
+        Collision.GetSensorStatus(collisionFront, collisionRear);
+        
+        // Settings
+        tIBattery_Level batteryGoHome;
+        DrivingSettings.GetBatteryLevelGoingHome(batteryGoHome);
+        
+        // Error information
+        tIMessages_MessageCode errorCode;
+        MowerApp.GetError(errorCode);
+        
+        // Create JSON object with all the collected data
+        nlohmann::json telemetryData;
+        telemetryData["battery"]["level"] = batteryLevel;
+        telemetryData["battery"]["isCharging"] = isCharging;
+        telemetryData["battery"]["remainingTime"] = remainingChargingTime;
+        
+        telemetryData["driver"]["speed"] = speed;
+        telemetryData["driver"]["targetSpeed"] = targetSpeed;
+        telemetryData["driver"]["isDrivingForward"] = isDrivingForward;
+        telemetryData["driver"]["acceleration"] = acceleration;
+        telemetryData["driver"]["steering"] = steering;
+        
+        telemetryData["collision"]["front"] = collisionFront;
+        telemetryData["collision"]["rear"] = collisionRear;
+        
+        telemetryData["settings"]["batteryGoHome"] = batteryGoHome;
+        
+        telemetryData["error"]["code"] = errorCode;
+        
+        // Convert JSON to string
+        string jsonString = telemetryData.dump();
+        */
+        // ========================================================================================
+        
+        // Mock data
+        string jsonString = R"({
+            "battery": {
+                "level": 84,
+                "isCharging": true,
+                "remainingTime": 600
+            },
+            "driver": {
+                "speed": 1.5,
+                "targetSpeed": 2.0,
+                "isDrivingForward": true,
+                "acceleration": 0.8,
+                "steering": 0.3
+            },
+            "collision": {
+                "front": false,
+                "rear": true
+            },
+            "settings": {
+                "batteryGoHome": 30
+            },
+            "error": {
+                "code": "E001"
+            }
+        })";
+        
+        const char* reply_topic = "robot/telemetry/to/dashboard";
+        mosquitto_publish(client, nullptr, reply_topic, jsonString.length(), jsonString.c_str(), 0, false);
+        cout << "[Robot] Published consolidated telemetry data to " << reply_topic << endl;
     }
+}
+
+//###################################################################################
+// #### Function to check for errors #####
+void start_error_checking(struct mosquitto* client) {
+    // Start a thread that checks for errors every 3 seconds
+    thread error_thread([client]() {
+        while(true) {
+            cout << "IN LOOOP" << endl;
+            // REAL IMPLEMENTATION (COMMENTED OUT)
+            /*
+            // Get the current error from the mower
+            tIMessages_MessageCode errorCode;
+            MowerApp.GetError(errorCode);
+            
+            // Check if there's an actual error (not MSG_ID_NO_MESSAGE which is 0)
+            if (errorCode != 0) {
+                // Get additional information about the error if needed
+                bool isConfirmable;
+                MowerApp.IsErrorConfirmable(isConfirmable);
+                
+                // Create JSON object with error information
+                nlohmann::json errorData;
+                errorData["code"] = errorCode;
+                errorData["confirmable"] = isConfirmable;
+                
+                // Optional: Get the error message text based on the code
+                // This would require you to implement a mapping from error codes to messages
+                errorData["message"] = getErrorMessage(errorCode);
+                
+                // Convert to string and publish
+                string jsonString = errorData.dump();
+                mosquitto_publish(client, nullptr, "robot/error", jsonString.length(), jsonString.c_str(), 0, false);
+                
+                cout << "[Robot] Published error: " << errorCode << endl;
+            }
+            */
+            
+            // For testing: Randomly generate an error about 10% of the time
+            random_device rd;
+            mt19937 gen(rd());
+            uniform_int_distribution<int> errorProb(1, 2);
+            
+            if (errorProb(gen) == 1) { 
+                // Mock error data
+                string jsonString = R"({
+                    "code": "E001",
+                    "message": "Test error condition",
+                    "confirmable": true
+                })";
+                
+                mosquitto_publish(client, nullptr, "robot/error", jsonString.length(), jsonString.c_str(), 0, false);
+                cout << "[Robot] Published mock error" << endl;
+            }
+            
+            // Sleep for 3 seconds
+            this_thread::sleep_for(chrono::seconds(3));
+        }
+    });
+    
+    // Detach the thread so it runs independently
+    error_thread.detach();
+    cout << "[Robot] Started error checking thread" << endl;
 }
 //#### Detta har ingenting med själva publisher och göra utan är data som kommer IN till roboten utifrån genom MQTT ####//
 //################################################################################### SUBSCRIBER
@@ -334,6 +414,9 @@ int main() {
 
     // loop som kollar om man är uppkopplad
     mosquitto_loop_start(client);
+
+    // Start the error checking in its own thread
+    thread error_check_thread(start_error_checking, client);
 
     // Lite låtsasdata, detta ska självklart inte vara med senare
     const int ITERATIONS = 20;
